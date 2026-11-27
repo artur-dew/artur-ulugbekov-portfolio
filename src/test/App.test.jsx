@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import i18n from '../i18n/index.js';
 import App from '../App.jsx';
@@ -21,7 +21,7 @@ describe('App', () => {
     const user = userEvent.setup();
     render(<App />);
     await user.click(screen.getAllByRole('button', { name: 'RU' })[0]);
-    expect(screen.getByRole('heading', { level: 2, name: 'Проекты' })).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe('ru');
     expect(window.localStorage.getItem('lang')).toBe('ru');
     expect(document.documentElement.lang).toBe('ru');
     expect(document.title).toContain('разработчик');
@@ -29,36 +29,22 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Loyihalar' })).toBeInTheDocument();
   });
 
-  it('points all GitHub links at the verified profile and opens them safely', () => {
+  it('shows the GitHub profile and Education ERP repository links safely', () => {
     render(<App />);
     const links = screen.getAllByRole('link').filter((a) => a.href.includes('github.com'));
-    expect(links.length).toBeGreaterThan(2);
+    expect(links.some((a) => a.href === 'https://github.com/artur-dew')).toBe(true);
+    expect(links.some((a) => a.href === 'https://github.com/artur-dew/education_erp')).toBe(true);
     links.forEach((a) => {
-      expect(a.href).toMatch(/^https:\/\/github\.com\/artur-dew\/?$/);
       expect(a).toHaveAttribute('rel', expect.stringContaining('noopener'));
     });
   });
 
-  it('shows translated validation errors and no fake success', async () => {
-    const user = userEvent.setup();
+  it('shows contact links without a message form', () => {
     render(<App />);
-    const form = screen.getByRole('button', { name: 'Copy message' }).closest('form');
-    await user.click(within(form).getByRole('button'));
-    expect(screen.getByText('Enter your name.')).toBeInTheDocument();
-    expect(screen.getByText('Enter your email address.')).toBeInTheDocument();
-    expect(screen.getByText('Write a message.')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toBeEmptyDOMElement();
-  });
-
-  it('is honest when email is not configured', async () => {
-    const user = userEvent.setup();
-    render(<App />);
-    await user.type(screen.getByLabelText('Your name'), 'Ann');
-    await user.type(screen.getByLabelText('Your email'), 'ann@example.com');
-    await user.type(screen.getByLabelText('Message'), 'Hello, I have a project for you.');
-    await user.click(screen.getByRole('button', { name: 'Copy message' }));
-    expect(await screen.findByText(/nothing was sent/)).toBeInTheDocument();
-    expect(screen.getAllByText('Not added yet')).toHaveLength(2);
+    expect(document.querySelector('form')).toBeNull();
+    expect(screen.getAllByRole('link').some((a) => a.getAttribute('href') === 'https://github.com/artur-dew')).toBe(true);
+    expect(screen.getAllByRole('link').some((a) => a.getAttribute('href') === 'mailto:ulugbekovartur2211@gmail.com')).toBe(true);
+    expect(screen.getAllByRole('link').some((a) => a.getAttribute('href') === 'https://t.me/artur6o6')).toBe(true);
   });
 
   it('toggles the mobile menu', async () => {

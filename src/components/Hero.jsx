@@ -37,7 +37,7 @@ export default function Hero() {
           <div className="ring-spin absolute inset-0 rounded-full opacity-80 blur-[2px]" />
           <div className="absolute inset-[5px] rounded-full bg-ink" />
           <div className="glass absolute inset-8 flex items-center justify-center rounded-full">
-            <span className="grad-text font-display text-7xl font-extrabold sm:text-8xl">{site.initials}</span>
+            <img src="/images/profile.jpg" alt="" aria-hidden="true" className="h-full w-full rounded-full object-cover" />
           </div>
           {chips.map((c, i) => (
             <motion.span key={c.label} aria-hidden="true" animate={{ y: [0, -8, 0] }} transition={{ duration: 4 + i, repeat: Infinity, ease: 'easeInOut' }} className={`glass absolute rounded-full px-3 py-1.5 text-xs font-semibold ${c.pos}`}>{c.label}</motion.span>
